@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SnoreScope is a privacy-first static web app for local snoring audio analysis.">
+  <title>SnoreScope — Local Snoring Audio Analyzer</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a3d66'/%3E%3Cpath d='M14 37c6-15 16-15 22-6 4 6 8 7 14 4' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='24' r='4' fill='%23d8efff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">v0.1.0 · Static · Local-only</p>
+      <h1>SnoreScope</h1>
+      <p class="lede">A privacy-first browser app for estimating snore burden from overnight audio.</p>
+    </div>
+    <nav aria-label="Primary navigation">
+      <a href="#instructions">Record</a>
+      <a href="#analyze">Analyze</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/jonbenfri/snorescope" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="notice" role="note">
+      <strong>Not a medical device.</strong> SnoreScope estimates snoring patterns only. It does not diagnose sleep apnea, apnea, hypopnea, oxygen drops, or sleep quality. Repeated gasping, choking, witnessed breathing pauses, severe daytime sleepiness, or health concerns should be discussed with a clinician.
+    </section>
+
+    <section id="instructions" class="panel">
+      <div class="section-heading">
+        <p class="eyebrow">Step 1</p>
+        <h2>Record one night of audio</h2>
+        <p>Choose your phone type for streamlined instructions. For the most reliable full-night analysis, export a WAV/PCM file when possible. Compressed files may work, but very long recordings can exceed browser memory limits.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Phone type">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="apple">Apple iPhone</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="android">Android</button>
+      </div>
+
+      <div class="tab-panel is-active" id="apple" role="tabpanel">
+        <ol class="steps">
+          <li><strong>Open Voice Memos</strong> or another recorder that can export audio. Apple's Voice Memos guide explains recording and sharing.</li>
+          <li><strong>Plug in your iPhone</strong> and place it 1–3 feet from your head with the microphone uncovered.</li>
+          <li><strong>Reduce avoidable noise</strong>: TV off, phone not under fabric, fan/white noise noted below.</li>
+          <li><strong>Record the whole night</strong>, then save/share the file to Files, iCloud Drive, or your computer.</li>
+          <li><strong>Analyze locally</strong> with SnoreScope. WAV is best. M4A can work for shorter files, but long M4A files may fail in-browser.</li>
+        </ol>
+        <p class="links"><a href="https://support.apple.com/guide/iphone/make-a-recording-iph4d2a39a3b/ios" rel="noopener">Apple: make a Voice Memos recording</a> · <a href="https://support.apple.com/guide/iphone/share-a-recording-iph3d6dc359/ios" rel="noopener">Apple: share a recording</a></p>
+      </div>
+
+      <div class="tab-panel" id="android" role="tabpanel" hidden>
+        <ol class="steps">
+          <li><strong>Open Recorder</strong>, Voice Recorder, or another app that can export audio. Pixel users can use Google's Recorder app.</li>
+          <li><strong>Plug in your phone</strong> and place it 1–3 feet from your head with the microphone uncovered.</li>
+          <li><strong>Use mono/WAV if available</strong>. A 16 kHz or 22.05 kHz mono WAV setting is ideal for this first version.</li>
+          <li><strong>Record the whole night</strong>, then share/export the audio file to this device or a computer.</li>
+          <li><strong>Analyze locally</strong> with SnoreScope. WAV/PCM is processed in chunks and is best for long files.</li>
+        </ol>
+        <p class="links"><a href="https://play.google.com/store/apps/details?id=com.google.android.apps.recorder&hl=en_US" rel="noopener">Google Recorder on Play Store</a> · <a href="https://recorder.google.com/" rel="noopener">Google Recorder web</a></p>
+      </div>
+    </section>
+
+    <section id="analyze" class="panel">
+      <div class="section-heading">
+        <p class="eyebrow">Step 2</p>
+        <h2>Analyze an audio file on this device</h2>
+        <p>Your file is processed in this browser. No uploads, accounts, cookies, analytics, or server calls are used by this app.</p>
+      </div>
+
+      <form id="night-form" class="grid-form">
+        <label>
+          Audio file
+          <input id="audio-file" name="audio-file" type="file" accept="audio/*,.wav,.wave,.m4a,.mp3,.aac,.ogg,.webm" required>
+        </label>
+
+        <label>
+          Recording date
+          <input id="recording-date" name="recording-date" type="date">
+        </label>
+
+        <label>
+          Recording start time
+          <input id="recording-start" name="recording-start" type="time">
+        </label>
+
+        <label>
+          Approximate sleep start
+          <input id="sleep-start" name="sleep-start" type="time">
+        </label>
+
+        <label>
+          Approximate wake time
+          <input id="wake-time" name="wake-time" type="time">
+        </label>
+
+        <label>
+          Phone placement
+          <select id="placement" name="placement">
+            <option value="nightstand 1-3 feet from head">Nightstand, 1–3 feet from head</option>
+            <option value="bedside floor">Bedside floor</option>
+            <option value="bed surface near pillow">Bed surface near pillow</option>
+            <option value="across room">Across room</option>
+            <option value="other">Other / unknown</option>
+          </select>
+        </label>
+
+        <label>
+          Sleepers in room
+          <select id="sleepers" name="sleepers">
+            <option value="one">One sleeper</option>
+            <option value="multiple">Multiple sleepers</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+
+        <label>
+          Background noise
+          <select id="noise" name="noise">
+            <option value="quiet">Mostly quiet</option>
+            <option value="fan">Fan / air purifier</option>
+            <option value="white noise">White noise</option>
+            <option value="tv/music">TV or music</option>
+            <option value="pets/other">Pets or other intermittent noise</option>
+          </select>
+        </label>
+
+        <label>
+          Sensitivity
+          <input id="sensitivity" name="sensitivity" type="range" min="1" max="10" value="5">
+          <span class="range-note"><span id="sensitivity-value">5</span>/10</span>
+        </label>
+
+        <label class="full-width">
+          Notes
+          <textarea id="notes" name="notes" rows="3" placeholder="Example: congested, slept on back, alcohol near bedtime, CPAP used, partner present..."></textarea>
+        </label>
+
+        <div class="form-actions full-width">
+          <button id="analyze-button" type="submit">Analyze audio</button>
+          <button id="demo-button" type="button" class="secondary">Load demo result</button>
+          <button id="reset-button" type="reset" class="ghost">Reset</button>
+        </div>
+      </form>
+
+      <div id="progress-wrap" class="progress-wrap" hidden>
+        <div class="progress-label"><span id="progress-text">Preparing…</span><span id="progress-percent">0%</span></div>
+        <progress id="progress-bar" value="0" max="100"></progress>
+      </div>
+    </section>
+
+    <section id="results" class="panel results-panel" hidden>
+      <div class="section-heading">
+        <p class="eyebrow">Step 3</p>
+        <h2>Review results</h2>
+        <p>Use these estimates as a personal snoring log, not a diagnosis. Review candidate snippets when possible, especially if there was background noise or more than one sleeper.</p>
+      </div>
+
+      <div id="summary-cards" class="cards"></div>
+
+      <div class="chart-block">
+        <div class="chart-header">
+          <h3>Night timeline</h3>
+          <p>Bars show loudness over time. Darker markers indicate likely snore events.</p>
+        </div>
+        <canvas id="timeline" width="1200" height="300" aria-label="Audio timeline chart"></canvas>
+      </div>
+
+      <div class="review-grid">
+        <div>
+          <h3>Candidate snippets</h3>
+          <p class="muted">Play snippets from the selected file to spot-check false positives.</p>
+          <audio id="audio-player" controls preload="metadata"></audio>
+        </div>
+        <div class="export-box">
+          <h3>Export</h3>
+          <div class="export-actions">
+            <button id="export-json" type="button" class="secondary">Download JSON</button>
+            <button id="export-events" type="button" class="secondary">Download events CSV</button>
+            <button id="export-summary" type="button" class="secondary">Download summary CSV</button>
+            <button id="export-html" type="button" class="secondary">Download report HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="events-table">
+          <caption>Likely snore events</caption>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Start</th>
+              <th>Duration</th>
+              <th>Confidence</th>
+              <th>Loudness</th>
+              <th>Band ratio</th>
+              <th>Review</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel compact">
+      <h2>How SnoreScope detects snoring</h2>
+      <p>SnoreScope uses a transparent rule-based detector. It divides audio into short windows, estimates loudness, tracks the local noise floor, measures how much energy sits in a snore-like low/mid band, and merges nearby windows into candidate events. This first version favors simplicity and reviewability over machine-learning claims.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>SnoreScope v0.1.0 · MIT License · Local-only static web app</p>
+  </footer>
+
+  <script src="assets/app.js" type="module"></script>
+</body>
+</html>

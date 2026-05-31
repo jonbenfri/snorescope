@@ -1,0 +1,24 @@
+{
+  "name": "snorescope",
+  "version": "0.1.0",
+  "description": "Privacy-first static web app for local overnight audio snore-burden analysis.",
+  "private": false,
+  "license": "MIT",
+  "homepage": "https://snorescope.github.io",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jonbenfri/snorescope.git"
+  },
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "check": "node --check assets/app.js && node --check assets/analyzer.worker.js"
+  },
+  "keywords": [
+    "sleep",
+    "snoring",
+    "audio-analysis",
+    "github-pages",
+    "static-site",
+    "privacy"
+  ]
+}
